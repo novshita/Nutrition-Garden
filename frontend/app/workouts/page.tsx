@@ -36,10 +36,15 @@ export default function WorkoutsPage() {
   const failure = templates.error ?? schedule.error ?? sessions.error;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Workouts</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Home workouts · no equipment needed</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]"><em>Workouts</em></h1>
+        <p className="lead">Your week, your routine. Everything here is bodyweight, and the schedule is yours to change.</p>
+      </div>
 
+      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
       {failure && <p className="text-destructive">{failure.message}</p>}
 
       {templates.data && schedule.data && (
@@ -67,6 +72,7 @@ export default function WorkoutsPage() {
         <SessionForm key={JSON.stringify(templates.data)} templates={templates.data} timeZone={timeZone} onSaved={sessions.reload} />
       )}
       {sessions.data && <SessionList sessions={sessions.data} timeZone={timeZone} onChanged={sessions.reload} />}
+      </div>
     </div>
   );
 }

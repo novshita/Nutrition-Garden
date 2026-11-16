@@ -9,9 +9,16 @@ const request = (path: string, cookie?: string) =>
 
 describe("proxy (signed-in check)", () => {
   it("sends visitors without a session cookie to the login page", () => {
-    const response = proxy(request("/"));
+    const response = proxy(request("/food"));
     expect(response.status).toBe(307);
     expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
+  });
+
+  it("shows signed-out visitors the landing page at the front door", () => {
+    const response = proxy(request("/"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe("/welcome");
   });
 
   it("lets visitors with a session cookie through", () => {
@@ -21,7 +28,7 @@ describe("proxy (signed-in check)", () => {
   });
 
   it("ignores unrelated cookies", () => {
-    expect(proxy(request("/", "theme=dark")).status).toBe(307);
+    expect(proxy(request("/food", "theme=dark")).status).toBe(307);
   });
 });
 
@@ -30,7 +37,7 @@ describe("proxy matcher", () => {
   it.each(["/", "/dashboard", "/garden/items"])("protects %s", (path) => {
     expect(pattern.test(path)).toBe(true);
   });
-  it.each(["/login", "/register", "/api/v1/auth/me", "/_next/static/x.js", "/favicon.ico"])(
+  it.each(["/login", "/register", "/welcome", "/api/v1/auth/me", "/_next/static/x.js", "/favicon.ico"])(
     "leaves %s alone",
     (path) => {
       expect(pattern.test(path)).toBe(false);

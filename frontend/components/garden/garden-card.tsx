@@ -13,7 +13,7 @@ const ACTION_LABELS: Record<GrowthAction, string> = {
   WEIGHT_LOGGED: "Logged your weight",
 };
 
-/** Placeholder garden view. The real garden and bunny artwork comes later. */
+/** The bunny's stage: how far along it is, and what grew the garden today. */
 export function GardenCard({ garden }: { garden: Garden }) {
   const { growth_points, next_stage_at_points, points_to_next_stage } = garden;
   const previousThreshold = next_stage_at_points === null ? null : stageStart(garden);
@@ -27,31 +27,31 @@ export function GardenCard({ garden }: { garden: Garden }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-diary text-3xl">{garden.name}</CardTitle>
-        <CardDescription>Stage {garden.growth_stage} · {growth_points} growth points</CardDescription>
+        <div className="flex items-center justify-between gap-3">
+          <span className="tag">Stage {garden.growth_stage}</span>
+          <CardDescription>{growth_points} growth points</CardDescription>
+        </div>
+        <CardTitle>{garden.name}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
-          <span aria-hidden className="text-6xl">🐰</span>
-          <div className="flex-1">
-            <ProgressBar value={progress} label="Progress to the next garden stage" />
-            <p className="mt-2 text-sm text-muted-foreground">
-              {points_to_next_stage === null
-                ? "Your garden is in full bloom."
-                : `${points_to_next_stage} more to reach the next stage.`}
-            </p>
-          </div>
+        <div>
+          <ProgressBar value={progress} label="Progress to the next garden stage" />
+          <p className="mt-2 text-sm text-muted-foreground">
+            {points_to_next_stage === null
+              ? "Your garden is in full bloom."
+              : `${points_to_next_stage} more to reach the next stage.`}
+          </p>
         </div>
         <div>
-          <p className="text-sm font-medium">Today in your garden</p>
+          <p className="text-[13px] font-semibold text-primary">Today in your garden</p>
           {garden.today_actions.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Nothing yet today, and that&apos;s perfectly fine. 🌱
             </p>
           ) : (
-            <ul className="mt-1 flex flex-wrap gap-2">
+            <ul className="mt-2 flex flex-wrap gap-2">
               {garden.today_actions.map((action) => (
-                <li key={action} className="rounded-full bg-accent px-3 py-1 text-sm text-accent-foreground">
+                <li key={action} className="tag animate-in zoom-in-90 fade-in-0 duration-500">
                   {ACTION_LABELS[action]}
                 </li>
               ))}

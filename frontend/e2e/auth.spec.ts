@@ -2,10 +2,18 @@ import { expect, test } from "@playwright/test";
 import { PASSWORD, newEmail, register, signUpAndOnboard, visit } from "./helpers";
 
 test("signed-out visitors are sent to the login page", async ({ page }) => {
-  for (const path of ["/", "/food", "/weight", "/settings"]) {
+  for (const path of ["/food", "/weight", "/settings"]) {
     await visit(page, path);
     await expect(page).toHaveURL(/\/login$/);
   }
+});
+
+test("signed-out visitors see the landing page at the front door", async ({ page }) => {
+  await visit(page, "/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Nourish yourself");
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("a short password is refused before anything is sent", async ({ page }) => {

@@ -34,10 +34,15 @@ export default function WeightPage() {
   const { preferred_unit_system: unit, timezone, goal_weight_kg: goalKg } = profile.data.profile;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Weight</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Weight and BMI · the long view</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]"><em>Weight</em></h1>
+        <p className="lead">The line to watch is the trend, not any single day. Daily wobbles are normal and mean very little.</p>
+      </div>
 
+      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
       <div className="flex gap-2" role="group" aria-label="Time range">
         {RANGES.map((range) => (
           <Button
@@ -54,6 +59,7 @@ export default function WeightPage() {
       </div>
 
       <WeightPanel key={rangeDays} rangeDays={rangeDays} unit={unit} timeZone={timezone} goalKg={goalKg} />
+      </div>
     </div>
   );
 }

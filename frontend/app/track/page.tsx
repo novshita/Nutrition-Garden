@@ -42,10 +42,15 @@ export default function TrackPage() {
   const { preferred_unit_system: unit, timezone } = profile.data.profile;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Daily check-in</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Evening wrap-up</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]">Daily <em>check-in</em></h1>
+        <p className="lead">A few quiet questions, then a page for your diary. Skip anything you like.</p>
+      </div>
 
+      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
       {date && todayDate ? (
         <>
           <div className="flex flex-col gap-1">
@@ -81,6 +86,7 @@ export default function TrackPage() {
       ) : (
         <p className="text-muted-foreground">{today.error ? today.error.message : "Gathering the day…"}</p>
       )}
+      </div>
     </div>
   );
 }

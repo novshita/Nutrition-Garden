@@ -2,8 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Browser tests run against their own backend (port 8100, throwaway database, AI off) and their own
 // Next.js server (port 3200), so they never touch your dev data or whatever runs on 3000/8000.
-const BACKEND_PORT = 8100;
-const FRONTEND_PORT = 3200;
+// Override with E2E_BACKEND_PORT / E2E_FRONTEND_PORT if something else already uses these.
+const BACKEND_PORT = Number(process.env.E2E_BACKEND_PORT ?? 8100);
+const FRONTEND_PORT = Number(process.env.E2E_FRONTEND_PORT ?? 3200);
 
 export default defineConfig({
   testDir: "./e2e",

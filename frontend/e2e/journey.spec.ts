@@ -80,6 +80,7 @@ test.describe("a first day in the garden", () => {
   });
 
   test("every page in the header opens without an error", async ({ page }) => {
+    await page.getByRole("button", { name: /^More/ }).click(); // the rest of the pages live under "More"
     const links = await page.getByRole("navigation", { name: "Main" }).getByRole("link").all();
     const hrefs = await Promise.all(links.map((link) => link.getAttribute("href")));
     expect(hrefs.length).toBeGreaterThanOrEqual(13);

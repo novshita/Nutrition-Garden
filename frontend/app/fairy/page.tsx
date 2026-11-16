@@ -30,9 +30,12 @@ export default function FairyPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Your fairy 🧚</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Your AI companion</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]">Your fairy <em>🧚</em></h1>
+      </div>
       <p className="text-muted-foreground">
         She remembers only what you&apos;ve approved on your{" "}
         <Link href="/memories" className="text-primary underline-offset-4 hover:underline">

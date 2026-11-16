@@ -32,9 +32,12 @@ export default function SettingsPage() {
   const summary = updated ?? profile.data;
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Your details</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Your details</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]">Your <em>details</em></h1>
+      </div>
 
       {note && (
         <p role="status" className="rounded-xl bg-accent p-4 text-sm text-accent-foreground">

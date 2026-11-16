@@ -27,9 +27,12 @@ export default function MemoriesPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Memories</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">What she remembers</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]"><em>Memories</em></h1>
+      </div>
       <p className="text-muted-foreground">
         The fairy only ever knows what you&apos;ve approved here. Nothing is remembered on its own.
       </p>

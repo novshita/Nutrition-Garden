@@ -53,10 +53,15 @@ export default function FoodPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Food</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Food diary</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]"><em>Food</em></h1>
+        <p className="lead">Write it the way you would say it. The fairy suggests, you decide, and nothing is saved until you say so.</p>
+      </div>
 
+      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
       {daily.data && <NutritionTotals daily={daily.data} />}
 
       <Card>
@@ -126,6 +131,7 @@ export default function FoodPage() {
           {logs.error ? logs.error.message : "Gathering today's meals…"}
         </p>
       )}
+      </div>
     </div>
   );
 }

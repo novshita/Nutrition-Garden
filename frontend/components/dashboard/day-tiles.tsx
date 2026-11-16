@@ -17,15 +17,15 @@ const MOOD_LABELS: Record<Mood, string> = {
 
 function Tile({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-1 rounded-xl border bg-card p-4">
-      <h2 className="text-sm text-muted-foreground">{title}</h2>
+    <section className="flex flex-col gap-1.5 rounded-[22px] border border-border bg-[rgba(255,253,246,0.8)] p-5 shadow-[0_18px_36px_-28px_rgba(47,74,43,0.5)] transition-transform duration-200 hover:-translate-y-0.5">
+      <h2 className="eyebrow">{title}</h2>
       {children}
     </section>
   );
 }
 
 const Value = ({ children }: { children: ReactNode }) => (
-  <p className="text-xl font-semibold">{children}</p>
+  <p className="font-serif text-2xl font-medium tracking-[-0.02em] text-[var(--rose-d)]">{children}</p>
 );
 const Empty = ({ children }: { children: ReactNode }) => (
   <p className="text-sm text-muted-foreground">{children}</p>

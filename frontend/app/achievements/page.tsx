@@ -32,10 +32,15 @@ export default function AchievementsPage() {
   const timeZone = profile.data.profile.timezone;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Achievements</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Achievements</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]"><em>Achievements</em></h1>
+        <p className="lead">These are for noticing, not competing. Nobody sees them but you, and none of them can be lost.</p>
+      </div>
 
+      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
       {achievements.data ? (
         <>
           <p className="text-muted-foreground">{earnedSummary(achievements.data)}</p>
@@ -73,6 +78,7 @@ export default function AchievementsPage() {
       ) : (
         <p className="text-muted-foreground">{achievements.error ? achievements.error.message : "Polishing the trophies…"}</p>
       )}
+      </div>
     </div>
   );
 }

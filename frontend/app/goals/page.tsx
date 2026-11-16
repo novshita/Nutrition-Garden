@@ -39,9 +39,13 @@ export default function GoalsPage() {
   const current = targets.data?.current ?? null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
-      <h1 className="font-diary text-4xl">Calorie goal</h1>
+      <div className="flex flex-col gap-3.5">
+        <span className="eyebrow">Your calorie goal</span>
+        <h1 className="display text-[clamp(40px,5vw,68px)]">Calorie <em>goal</em></h1>
+        <p className="lead">Your target is yours to change. It never moves unless you say so.</p>
+      </div>
 
       <Card>
         <CardHeader>

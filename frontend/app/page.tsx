@@ -6,7 +6,10 @@ import { CaloriesCard } from "@/components/dashboard/calories-card";
 import { DayTiles } from "@/components/dashboard/day-tiles";
 import { ProteinWeekCard } from "@/components/dashboard/protein-week-card";
 import { WorkoutCard } from "@/components/dashboard/workout-card";
+import { KindActs } from "@/components/dashboard/kind-acts";
 import { GardenCard } from "@/components/garden/garden-card";
+import { GardenScene } from "@/components/garden/garden-scene";
+import { Card, CardContent } from "@/components/ui/card";
 import { useApi } from "@/hooks/use-api";
 import { useProfile } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
@@ -42,36 +45,65 @@ export default function HomePage() {
   const day = dashboard.data;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">
+    <div className="page-rise mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-[clamp(16px,4vw,48px)]">
       <AppHeader onSignOut={signOut} />
 
-      <div>
-        <h1 className="font-diary text-4xl">Hello, {user.display_name}</h1>
-        {day && <p className="text-muted-foreground">{formatLongDate(day.date)}</p>}
+      <div className="grid items-start gap-9 lg:grid-cols-2">
+        <Card>
+          <CardContent className="flex flex-col gap-4">
+            <GardenScene points={garden.data?.growth_points ?? 0} stage={garden.data?.growth_stage ?? 1} />
+            {garden.data && (
+              <div className="flex flex-wrap items-center gap-3 px-2">
+                <span className="diary">
+                  {garden.data.growth_stage >= 3
+                    ? "A scarf and a crown. Your bunny is thriving."
+                    : garden.data.growth_stage === 2
+                      ? "Crown earned. A scarf waits at the next stage."
+                      : "A quiet little seedling garden. It grows with you."}
+                </span>
+                <span className="tag">{garden.data.growth_points} growth points</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3.5">
+            <span className="eyebrow">{day ? formatLongDate(day.date) : "Today"}</span>
+            <h1 className="display text-[clamp(44px,5.4vw,76px)]">
+              Hello, <em>{user.display_name}</em>
+            </h1>
+            <p className="lead">Soft progress, no pressure. Missing a day never takes a flower away.</p>
+          </div>
+          {day && <NudgeBanner today={day.date} />}
+          {day ? (
+            <CaloriesCard day={day} />
+          ) : (
+            <p className="text-muted-foreground">
+              {dashboard.error ? dashboard.error.message : "Gathering today…"}
+            </p>
+          )}
+          {garden.data && <GardenCard garden={garden.data} />}
+        </section>
       </div>
 
-      {day && <NudgeBanner today={day.date} />}
+      {garden.data && <KindActs garden={garden.data} />}
 
-      {garden.data && <GardenCard garden={garden.data} />}
-
-      {day ? (
-        <>
-          <CaloriesCard day={day} />
-          {protein.data && (
-            <ProteinWeekCard week={protein.data} unit={profile.data.profile.preferred_unit_system} />
-          )}
+      {day && (
+        <div className="grid items-start gap-7 lg:grid-cols-2">
+          <div className="flex flex-col gap-6">
+            {protein.data && (
+              <ProteinWeekCard week={protein.data} unit={profile.data.profile.preferred_unit_system} />
+            )}
+            <WorkoutCard workout={day.workout} />
+          </div>
           <DayTiles
             day={day}
             unit={profile.data.profile.preferred_unit_system}
             currentWeightKg={profile.data.current_weight_kg}
             onChange={refresh}
           />
-          <WorkoutCard workout={day.workout} />
-        </>
-      ) : (
-        <p className="text-muted-foreground">
-          {dashboard.error ? dashboard.error.message : "Gathering today…"}
-        </p>
+        </div>
       )}
     </div>
   );
