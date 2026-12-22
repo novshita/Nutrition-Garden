@@ -4,6 +4,16 @@ A personal, desktop-first calorie and wellness app built around healthy weight g
 
 > The garden grows because you take care of yourself, not because you are perfect.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Landing page](docs/screenshots/01-landing.png)<br>**Landing page** | ![Today dashboard](docs/screenshots/02-dashboard.png)<br>**Today**: calories, protein and your garden at a glance |
+| ![Food diary](docs/screenshots/03-food.png)<br>**Food diary**: search, add your own or tell the fairy | ![Workouts](docs/screenshots/04-workouts.png)<br>**Workouts**: plan the week and record sessions |
+| ![My garden](docs/screenshots/05-garden.png)<br>**My garden**: place items as your garden grows | ![Calendar](docs/screenshots/06-calendar.png)<br>**Calendar**: every dot is something you looked after |
+
+The fairy (AI) page is not shown: it needs an AI key, and the app works fully without one.
+
 ## Specifications (source of truth)
 
 Development is spec-driven. Read these before changing anything.

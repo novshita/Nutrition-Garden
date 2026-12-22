@@ -56,9 +56,9 @@ export function AppHeader({ onSignOut }: { onSignOut: () => void }) {
 
       <nav
         aria-label="Main"
-        className="order-3 flex w-full max-w-full items-center gap-1 rounded-full border border-border bg-[rgba(255,253,246,0.7)] p-1.5 backdrop-blur-md lg:order-none lg:w-auto"
+        className="order-3 flex w-full max-w-full items-center justify-center gap-1 rounded-3xl border border-border bg-[rgba(255,253,246,0.7)] p-1.5 backdrop-blur-md sm:rounded-full xl:order-none xl:w-auto"
       >
-        <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-1 sm:flex-nowrap sm:overflow-x-auto">
           {primary.map((item) => {
             const active = item.href === pathname;
             return (
