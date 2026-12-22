@@ -20,3 +20,6 @@ out/
 .DS_Store
 .idea/
 .vscode/
+
+# Design export, kept locally only
+Nutrition Garden.html
