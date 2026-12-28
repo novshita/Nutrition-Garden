@@ -45,9 +45,9 @@ export function AppHeader({ onSignOut }: { onSignOut: () => void }) {
   }, [open]);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
+    <header className="relative z-40 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
       <Link
-        href="/"
+        href="/welcome"
         className="flex items-center gap-2.5 font-serif text-[26px] leading-none font-medium text-primary italic tracking-[-0.02em]"
       >
         <Sprout />

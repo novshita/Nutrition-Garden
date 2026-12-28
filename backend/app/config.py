@@ -125,7 +125,10 @@ AI_MAX_CHAT_MESSAGE = 2000
 AI_MAX_CHAT_HISTORY = 10  # earlier messages the client may send back
 AI_FOOD_LOOKUP_ITEMS = 10  # how many interpreted foods get database matches
 AI_FOOD_MATCHES_PER_ITEM = 3
-AI_FOOD_CANDIDATES = 15  # fetched per item, then ranked so the plain food comes first
+
+# Food search: USDA's own order buries plain foods (its first 25 hits for "rice" are crackers, bran and
+# noodles), so we fetch this many matches, rank them ourselves, then cut out the requested page.
+FOOD_SEARCH_WINDOW = 150
 
 # Memory: a limited amount, only ever with the person's approval (product spec §41).
 MAX_APPROVED_MEMORIES = 50

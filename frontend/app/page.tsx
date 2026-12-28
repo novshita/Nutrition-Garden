@@ -3,10 +3,8 @@
 import { AppHeader } from "@/components/app-header";
 import { NudgeBanner } from "@/components/dashboard/nudge-banner";
 import { CaloriesCard } from "@/components/dashboard/calories-card";
-import { DayTiles } from "@/components/dashboard/day-tiles";
 import { ProteinWeekCard } from "@/components/dashboard/protein-week-card";
-import { WorkoutCard } from "@/components/dashboard/workout-card";
-import { KindActs } from "@/components/dashboard/kind-acts";
+import { TodayCare } from "@/components/dashboard/today-care";
 import { GardenCard } from "@/components/garden/garden-card";
 import { GardenScene } from "@/components/garden/garden-scene";
 import { Card, CardContent } from "@/components/ui/card";
@@ -87,23 +85,18 @@ export default function HomePage() {
         </section>
       </div>
 
-      {garden.data && <KindActs garden={garden.data} />}
+      {day && garden.data && (
+        <TodayCare
+          day={day}
+          garden={garden.data}
+          unit={profile.data.profile.preferred_unit_system}
+          currentWeightKg={profile.data.current_weight_kg}
+          onChange={refresh}
+        />
+      )}
 
-      {day && (
-        <div className="grid items-start gap-7 lg:grid-cols-2">
-          <div className="flex flex-col gap-6">
-            {protein.data && (
-              <ProteinWeekCard week={protein.data} unit={profile.data.profile.preferred_unit_system} />
-            )}
-            <WorkoutCard workout={day.workout} />
-          </div>
-          <DayTiles
-            day={day}
-            unit={profile.data.profile.preferred_unit_system}
-            currentWeightKg={profile.data.current_weight_kg}
-            onChange={refresh}
-          />
-        </div>
+      {protein.data && (
+        <ProteinWeekCard week={protein.data} unit={profile.data.profile.preferred_unit_system} />
       )}
     </div>
   );

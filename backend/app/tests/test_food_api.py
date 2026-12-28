@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
+from app.config import FOOD_SEARCH_WINDOW
 from app.models import UsdaFoodCache
 
 
@@ -31,7 +32,8 @@ def test_search_returns_normalized_results(client, usda):
     assert body["results"][0]["name"] == "Egg, whole, raw, fresh"
     assert body["results"][0]["nutrition_per_100g"]["calories"] == 143
     assert body["results"][1]["brand"] == "Sunny Farms"
-    assert usda.search_calls[0] == ("egg", 1, 25, ["Foundation", "SR Legacy"])
+    # The whole ranking window is fetched once, then the requested page is cut out of it.
+    assert usda.search_calls[0] == ("egg", 1, FOOD_SEARCH_WINDOW, ["Foundation", "SR Legacy"])
 
 
 def test_branded_foods_are_opt_in(client, usda):
@@ -141,3 +143,55 @@ def test_plain_foods_rank_above_processed_forms():
     ranked = rank_foods([food(i, n) for i, n in enumerate(names)], "banana")
     assert ranked[0].name == "Bananas, raw"
     assert {f.name for f in ranked} == set(names)  # nothing is dropped
+
+
+def _foods(*names):
+    from app.schemas.nutrition import FoodItem
+
+    return [
+        FoodItem(fdc_id=i, name=n, data_type="SR Legacy", nutrition_per_100g={}, portions=[], micronutrients={})
+        for i, n in enumerate(names)
+    ]
+
+
+def _top(names, query, count=3):
+    from app.services.nutrition.food_service import rank_foods
+
+    return [f.name for f in rank_foods(_foods(*names), query)[:count]]
+
+
+def test_rice_finds_cooked_rice_before_crackers_bran_and_raw_grain():
+    names = [
+        "Rice crackers",
+        "Rice bran, crude",
+        "Rice noodles, dry",
+        "Rice, white, puffed",
+        "Rice, white, long-grain, regular, raw, enriched",
+        "Rice, white, long-grain, regular, enriched, cooked",
+        "Rice, brown, long-grain, cooked",
+    ]
+    assert _top(names, "rice", 2) == ["Rice, brown, long-grain, cooked", "Rice, white, long-grain, regular, enriched, cooked"]
+
+
+def test_everyday_cooked_foods_lead_with_how_they_are_eaten():
+    assert _top(["Egg, white, raw, fresh", "Egg, whole, cooked, fried"], "egg", 1) == ["Egg, whole, cooked, fried"]
+    assert _top(["Potatoes, raw, skin", "Potatoes, baked, flesh and skin"], "potato", 1) == ["Potatoes, baked, flesh and skin"]
+
+
+def test_asking_for_a_form_is_respected():
+    names = ["Rice, white, cooked", "Rice, white, long-grain, regular, raw, enriched"]
+    assert _top(names, "raw rice", 1) == ["Rice, white, long-grain, regular, raw, enriched"]
+
+
+def test_fruit_is_not_pushed_toward_cooked_forms():
+    names = ["Apples, canned, sweetened, sliced, drained, heated", "Apples, raw, without skin", "Apples, dried, sulfured, stewed"]
+    assert _top(names, "apple", 1) == ["Apples, raw, without skin"]
+
+
+def test_search_pages_come_from_the_ranked_window(client, usda):
+    signup(client)
+    first = client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1}).json()
+    second = client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 2}).json()
+    assert first["total_pages"] == second["total_pages"] == 2
+    assert [first["results"][0]["name"], second["results"][0]["name"]] == ["Egg, whole, raw, fresh", "CRUNCHY GRANOLA"]
+    assert client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 3}).json()["results"] == []

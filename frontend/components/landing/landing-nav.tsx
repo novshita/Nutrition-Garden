@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useApi } from "@/hooks/use-api";
+import type { User } from "@/lib/types/api";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
@@ -14,6 +16,7 @@ const LINKS = [
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const signedIn = useApi<User>("/auth/me").data !== null;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.5);
@@ -54,18 +57,29 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/login"
-            className="hidden rounded-full px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:text-white sm:block"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="hidden rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 md:block"
-          >
-            Sign up
-          </Link>
+          {signedIn ? (
+            <Link
+              href="/"
+              className="hidden rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 sm:block"
+            >
+              My garden
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden rounded-full px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:text-white sm:block"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="hidden rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 md:block"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -92,12 +106,20 @@ export function LandingNav() {
               {link.label}
             </a>
           ))}
-          <Link href="/login" className="rounded-full px-4 py-3 text-sm font-medium text-white/85 hover:bg-white/10">
-            Sign in
-          </Link>
-          <Link href="/register" className="rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-gray-900">
-            Sign up
-          </Link>
+          {signedIn ? (
+            <Link href="/" className="rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-gray-900">
+              My garden
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="rounded-full px-4 py-3 text-sm font-medium text-white/85 hover:bg-white/10">
+                Sign in
+              </Link>
+              <Link href="/register" className="rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-gray-900">
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
       )}
     </header>

@@ -144,7 +144,7 @@ OpenAI's API is paid. Any OpenAI-compatible provider works instead; Google Gemin
 ```
 AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 AI_API_KEY=<your Gemini key>
-AI_MODEL=<a Gemini model name, for example gemini-2.5-flash>
+AI_MODEL=<a Gemini model name, for example gemini-3.5-flash-lite; older names such as gemini-2.5-flash get retired, and the backend log then says "AI request failed: NotFoundError (HTTP 404)">
 ```
 
 Restart the backend. Free tiers are rate-limited, and some may use what you send to improve their

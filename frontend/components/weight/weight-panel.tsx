@@ -38,26 +38,31 @@ export function WeightPanel({
   const failure = entries.error ?? trend.error;
 
   return (
-    <div className="flex flex-col gap-6">
-      <WeightSummary bmi={bmi.data} trend={trend.data} goalKg={goalKg} unit={unit} />
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="lg:col-span-2">
+        <WeightSummary bmi={bmi.data} trend={trend.data} goalKg={goalKg} unit={unit} />
+      </div>
 
-      <Card>
-        <CardContent className="pt-4">
-          {failure ? (
-            <p className="text-destructive">{failure.message}</p>
-          ) : points === null ? (
-            <p className="text-muted-foreground">Drawing your chart…</p>
-          ) : points.length === 0 ? (
-            <p className="text-muted-foreground">
-              No weigh-ins in this time range yet. Log one below and your chart will begin.
-            </p>
-          ) : (
-            <WeightChart points={points} goalKg={goalKg} unit={unit} />
-          )}
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-6">
+        <Card>
+          <CardContent className="pt-4">
+            {failure ? (
+              <p className="text-destructive">{failure.message}</p>
+            ) : points === null ? (
+              <p className="text-muted-foreground">Drawing your chart…</p>
+            ) : points.length === 0 ? (
+              <p className="text-muted-foreground">
+                No weigh-ins in this time range yet. Log one below and your chart will begin.
+              </p>
+            ) : (
+              <WeightChart points={points} goalKg={goalKg} unit={unit} />
+            )}
+          </CardContent>
+        </Card>
 
-      <WeightForm unit={unit} timeZone={timeZone} onSaved={reload} />
+        <WeightForm unit={unit} timeZone={timeZone} onSaved={reload} />
+      </div>
+
       {entries.data && (
         <WeightList entries={entries.data} unit={unit} timeZone={timeZone} onChanged={reload} />
       )}

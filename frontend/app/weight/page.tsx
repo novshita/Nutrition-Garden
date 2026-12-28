@@ -42,7 +42,7 @@ export default function WeightPage() {
         <p className="lead">The line to watch is the trend, not any single day. Daily wobbles are normal and mean very little.</p>
       </div>
 
-      <div className="flex flex-col gap-7 lg:block lg:columns-2 lg:gap-7 lg:[&>*]:mb-7 lg:[&>*]:break-inside-avoid">
+      <div className="flex flex-col gap-7">
       <div className="flex gap-2" role="group" aria-label="Time range">
         {RANGES.map((range) => (
           <Button

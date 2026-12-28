@@ -99,7 +99,7 @@ def interpret(
     # session; the cache fallback and the response building below stay on this thread.
     def fetch(name: str):
         try:
-            return usda.search(name, 1, config.AI_FOOD_CANDIDATES, data_types)
+            return usda.search(name, 1, config.FOOD_SEARCH_WINDOW, data_types)
         except UsdaUnavailableError:
             return None
 
@@ -110,8 +110,7 @@ def interpret(
         try:
             if raw is None:
                 raise UsdaUnavailableError("unavailable")
-            found = food_service.build_search_response(raw, name, 1)
-            found.results = found.results[: config.AI_FOOD_MATCHES_PER_ITEM]
+            found = food_service.build_search_response(raw, name, 1, config.AI_FOOD_MATCHES_PER_ITEM)
         except (UsdaUnavailableError, KeyError, TypeError, ValueError):
             found = food_service.search_cache(db, name, 1, config.AI_FOOD_MATCHES_PER_ITEM)
         lookups.append(ItemMatches(food_name=name, source=found.source, matches=found.results))
