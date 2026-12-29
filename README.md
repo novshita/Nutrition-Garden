@@ -6,7 +6,7 @@ A personal, desktop-first calorie and wellness app built around healthy weight g
 
 ## Demo
 
-![A 12-second tour: landing page, today's care, food search, workouts, garden and calendar](docs/demo.gif)
+![A 15-second scroll through the app: landing page, today's care, food search, workouts, garden and calendar](docs/demo.gif)
 
 ## Screenshots
 
