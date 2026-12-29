@@ -184,6 +184,7 @@ def test_password_change_signs_out_other_sessions_only(client, db):
     assert len(db.scalars(select(AuthSession)).all()) == 1
     assert client.get("/api/v1/auth/me").status_code == 200
 
+    client.cookies.clear()  # one cookie only, so which one is sent is not left to chance
     client.cookies.set(SESSION_COOKIE_NAME, old_token)
     assert client.get("/api/v1/auth/me").status_code == 401
 
@@ -194,6 +195,7 @@ def test_password_change_leaves_other_people_sessions_alone(client, db):
     client.cookies.clear()
     register(client)
     assert change(client).status_code == 204
+    client.cookies.clear()  # one cookie only, so which one is sent is not left to chance
     client.cookies.set(SESSION_COOKIE_NAME, other_token)
     assert client.get("/api/v1/auth/me").json()["email"] == "other@example.com"
 
