@@ -1,7 +1,5 @@
 # 🌷 Personal Nutrition Garden
 
-[![CI](https://github.com/novshita/Nutrition-Garden/actions/workflows/ci.yml/badge.svg)](https://github.com/novshita/Nutrition-Garden/actions/workflows/ci.yml)
-
 A personal, desktop-first calorie and wellness app built around healthy weight gain. It tracks food, weight, home workouts, water, sleep, mood and steps. Your progress grows a garden and evolves a companion bunny, and an AI fairy offers gentle guidance.
 
 > The garden grows because you take care of yourself, not because you are perfect.
