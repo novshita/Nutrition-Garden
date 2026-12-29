@@ -26,17 +26,84 @@ def _escape_like(text: str) -> str:
 # Words that mark a processed or unusual form of a food. Someone searching "banana" almost always means
 # the plain fruit, so these sink down the list (they are never removed).
 _PROCESSED_WORDS = frozenset(
-    ["dehydrated", "dried", "powder", "powdered", "flour", "chips", "freeze-dried", "babyfood", "infant", "juice", "syrup", "candied", "canned", "frozen", "flavored", "imitation", "substitute", "puffed", "meatless", "breaded", "giblets", "feet", "gizzard", "liver", "heart", "neck", "tongue", "tripe", "kidney", "brain", "lungs", "spleen", "smoked", "cured"]
+    [
+        "dehydrated",
+        "dried",
+        "powder",
+        "powdered",
+        "flour",
+        "chips",
+        "freeze-dried",
+        "babyfood",
+        "infant",
+        "juice",
+        "syrup",
+        "candied",
+        "canned",
+        "frozen",
+        "flavored",
+        "imitation",
+        "substitute",
+        "puffed",
+        "meatless",
+        "breaded",
+        "giblets",
+        "feet",
+        "gizzard",
+        "liver",
+        "heart",
+        "neck",
+        "tongue",
+        "tripe",
+        "kidney",
+        "brain",
+        "lungs",
+        "spleen",
+        "smoked",
+        "cured",
+    ]
 )
 
 # shortcut: a hand-made list. Foods people nearly always eat cooked: for these, "rice" should find cooked
 # rice, not the 3x-higher-calorie raw grain. Fruit is left out on purpose (raw apples are what people
 # mean). Add a word here when a search for it leads with the raw form.
 _COOKED_STAPLES = frozenset(
-    ["rice", "pasta", "spaghetti", "noodle", "chicken", "beef", "pork", "turkey", "lamb", "fish", "salmon", "egg", "potato", "bean", "lentil", "quinoa", "oat"]
+    [
+        "rice",
+        "pasta",
+        "spaghetti",
+        "noodle",
+        "chicken",
+        "beef",
+        "pork",
+        "turkey",
+        "lamb",
+        "fish",
+        "salmon",
+        "egg",
+        "potato",
+        "bean",
+        "lentil",
+        "quinoa",
+        "oat",
+    ]
 )
 _AS_EATEN_WORDS = frozenset(
-    ["cooked", "boiled", "steamed", "baked", "roasted", "fried", "scrambled", "poached", "grilled", "simmered", "stewed", "broiled", "heated"]
+    [
+        "cooked",
+        "boiled",
+        "steamed",
+        "baked",
+        "roasted",
+        "fried",
+        "scrambled",
+        "poached",
+        "grilled",
+        "simmered",
+        "stewed",
+        "broiled",
+        "heated",
+    ]
 )
 _RAW_WORDS = frozenset(["raw", "dry", "uncooked", "unprepared", "crude"])
 
@@ -52,7 +119,9 @@ def _forms(word: str) -> set[str]:
 
 
 def _same_phrase(left: list[str], right: list[str]) -> bool:
-    return len(left) == len(right) and all(_forms(a) & _forms(b) for a, b in zip(left, right, strict=True))
+    return len(left) == len(right) and all(
+        _forms(a) & _forms(b) for a, b in zip(left, right, strict=True)
+    )
 
 
 def rank_foods(foods: list[FoodItem], query: str) -> list[FoodItem]:
@@ -85,7 +154,9 @@ def build_search_response(raw: dict, query: str, page: int, page_size: int) -> F
 
     Raises on an unusable payload.
     """
-    foods = rank_foods([normalize_food(item) for item in raw.get("foods", []) if "fdcId" in item], query)
+    foods = rank_foods(
+        [normalize_food(item) for item in raw.get("foods", []) if "fdcId" in item], query
+    )
     # shortcut: pages only cover the window, so very broad searches stop at FOOD_SEARCH_WINDOW foods.
     # Searching for something more specific is the way past that; revisit if people ask for more.
     return FoodSearchResponse(

@@ -1,5 +1,7 @@
 # 🌷 Personal Nutrition Garden
 
+[![CI](https://github.com/novshita/Nutrition-Garden/actions/workflows/ci.yml/badge.svg)](https://github.com/novshita/Nutrition-Garden/actions/workflows/ci.yml)
+
 A personal, desktop-first calorie and wellness app built around healthy weight gain. It tracks food, weight, home workouts, water, sleep, mood and steps. Your progress grows a garden and evolves a companion bunny, and an AI fairy offers gentle guidance.
 
 > The garden grows because you take care of yourself, not because you are perfect.
@@ -40,6 +42,28 @@ If the specs are undefined or conflict, stop and ask rather than guessing. Prior
 Browser → Next.js frontend → FastAPI backend → PostgreSQL
                                   ↳ OpenAI, USDA FoodData Central
 ```
+
+## How it is built
+
+The decisions that shape the code, and why:
+
+- **The browser only talks to Next.js.** Requests to `/api/v1/*` are proxied to FastAPI, so the session
+  cookie is same-origin and needs no CORS. The backend is never exposed.
+- **Numbers come from deterministic code, never from AI.** BMI, calorie targets, totals, trends and garden
+  growth are plain, tested functions. The AI "fairy" only proposes: a food entry is saved through a confirm
+  step, and no AI code can change a goal.
+- **The app works without the AI or USDA.** If either is down or unconfigured, the AI screens say the fairy
+  is resting and everything else carries on.
+- **Food search is ranked, not just fetched.** USDA returns raw lab entries first, so the backend pulls a
+  150-result window and re-ranks it so everyday cooked foods (rice, eggs, chicken) lead and crackers,
+  organ meats and raw grain do not.
+- **Ownership is enforced in every query.** Each user-owned query derives the owner from the session, and
+  every schema change ships with an Alembic migration.
+- **No punishment mechanics.** A missed day never lowers garden progress. That is a product rule, and it is
+  covered by tests.
+- **Tested at three levels:** 685 backend tests (pytest, real PostgreSQL), 367 frontend unit tests
+  (Vitest) and 40 browser tests (Playwright) that drive register, onboarding and every page. CI runs the
+  backend and frontend checks on every push.
 
 ## Project layout
 
@@ -179,5 +203,5 @@ Every feature the specs define is built, on both sides.
 - **Frontend:** every screen is built in a basic, restyle-friendly form. Colours live in
   `frontend/app/globals.css` and the header links in `frontend/lib/nav.ts`. Without an OpenAI key the AI
   screens show a calm "the fairy is resting" notice.
-- **Not yet verified:** the USDA search and the real OpenAI calls, both of which need keys in `.env`,
-  and a by-eye look at the design. Browser tests cover the main flows with AI off.
+- **Verified:** USDA search and the AI fairy have both been run against the live services (the fairy on
+  Gemini, see above). Browser tests cover the main flows with AI off.

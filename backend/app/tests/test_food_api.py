@@ -44,7 +44,13 @@ def test_branded_foods_are_opt_in(client, usda):
 
 @pytest.mark.parametrize(
     "params",
-    [{"query": "e"}, {"query": "x" * 101}, {"query": "egg", "page": 0}, {"query": "egg", "page_size": 51}, {}],
+    [
+        {"query": "e"},
+        {"query": "x" * 101},
+        {"query": "egg", "page": 0},
+        {"query": "egg", "page_size": 51},
+        {},
+    ],
 )
 def test_invalid_search_rejected_before_calling_usda(client, usda, params):
     signup(client)
@@ -137,9 +143,21 @@ def test_plain_foods_rank_above_processed_forms():
     from app.services.nutrition.food_service import rank_foods
 
     def food(i, name):
-        return FoodItem(fdc_id=i, name=name, data_type="SR Legacy", nutrition_per_100g={}, portions=[], micronutrients={})
+        return FoodItem(
+            fdc_id=i,
+            name=name,
+            data_type="SR Legacy",
+            nutrition_per_100g={},
+            portions=[],
+            micronutrients={},
+        )
 
-    names = ["Bananas, dehydrated, or banana powder", "Banana chips", "Bananas, raw", "Babyfood, banana juice"]
+    names = [
+        "Bananas, dehydrated, or banana powder",
+        "Banana chips",
+        "Bananas, raw",
+        "Babyfood, banana juice",
+    ]
     ranked = rank_foods([food(i, n) for i, n in enumerate(names)], "banana")
     assert ranked[0].name == "Bananas, raw"
     assert {f.name for f in ranked} == set(names)  # nothing is dropped
@@ -149,7 +167,14 @@ def _foods(*names):
     from app.schemas.nutrition import FoodItem
 
     return [
-        FoodItem(fdc_id=i, name=n, data_type="SR Legacy", nutrition_per_100g={}, portions=[], micronutrients={})
+        FoodItem(
+            fdc_id=i,
+            name=n,
+            data_type="SR Legacy",
+            nutrition_per_100g={},
+            portions=[],
+            micronutrients={},
+        )
         for i, n in enumerate(names)
     ]
 
@@ -170,12 +195,19 @@ def test_rice_finds_cooked_rice_before_crackers_bran_and_raw_grain():
         "Rice, white, long-grain, regular, enriched, cooked",
         "Rice, brown, long-grain, cooked",
     ]
-    assert _top(names, "rice", 2) == ["Rice, brown, long-grain, cooked", "Rice, white, long-grain, regular, enriched, cooked"]
+    assert _top(names, "rice", 2) == [
+        "Rice, brown, long-grain, cooked",
+        "Rice, white, long-grain, regular, enriched, cooked",
+    ]
 
 
 def test_everyday_cooked_foods_lead_with_how_they_are_eaten():
-    assert _top(["Egg, white, raw, fresh", "Egg, whole, cooked, fried"], "egg", 1) == ["Egg, whole, cooked, fried"]
-    assert _top(["Potatoes, raw, skin", "Potatoes, baked, flesh and skin"], "potato", 1) == ["Potatoes, baked, flesh and skin"]
+    assert _top(["Egg, white, raw, fresh", "Egg, whole, cooked, fried"], "egg", 1) == [
+        "Egg, whole, cooked, fried"
+    ]
+    assert _top(["Potatoes, raw, skin", "Potatoes, baked, flesh and skin"], "potato", 1) == [
+        "Potatoes, baked, flesh and skin"
+    ]
 
 
 def test_asking_for_a_form_is_respected():
@@ -184,14 +216,28 @@ def test_asking_for_a_form_is_respected():
 
 
 def test_fruit_is_not_pushed_toward_cooked_forms():
-    names = ["Apples, canned, sweetened, sliced, drained, heated", "Apples, raw, without skin", "Apples, dried, sulfured, stewed"]
+    names = [
+        "Apples, canned, sweetened, sliced, drained, heated",
+        "Apples, raw, without skin",
+        "Apples, dried, sulfured, stewed",
+    ]
     assert _top(names, "apple", 1) == ["Apples, raw, without skin"]
 
 
 def test_search_pages_come_from_the_ranked_window(client, usda):
     signup(client)
     first = client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1}).json()
-    second = client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 2}).json()
+    second = client.get(
+        "/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 2}
+    ).json()
     assert first["total_pages"] == second["total_pages"] == 2
-    assert [first["results"][0]["name"], second["results"][0]["name"]] == ["Egg, whole, raw, fresh", "CRUNCHY GRANOLA"]
-    assert client.get("/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 3}).json()["results"] == []
+    assert [first["results"][0]["name"], second["results"][0]["name"]] == [
+        "Egg, whole, raw, fresh",
+        "CRUNCHY GRANOLA",
+    ]
+    assert (
+        client.get(
+            "/api/v1/food/search", params={"query": "egg", "page_size": 1, "page": 3}
+        ).json()["results"]
+        == []
+    )
