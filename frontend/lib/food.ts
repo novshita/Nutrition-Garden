@@ -1,7 +1,7 @@
 /** Food logging rules: build the items the API expects, or say what's wrong. */
 
 import { parseNumber } from "@/lib/onboarding";
-import type { MealType } from "@/lib/types/api";
+import type { FoodLogItem, MealType } from "@/lib/types/api";
 
 export const MEAL_LABELS: Record<MealType, string> = {
   BREAKFAST: "Breakfast",
@@ -18,6 +18,31 @@ export function defaultMealType(hour: number): MealType {
   if (hour < 15) return "LUNCH";
   if (hour < 18) return "SNACK";
   return "DINNER";
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** A date as YYYY-MM-DD in the browser's own time zone. */
+export function todayIso(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Move a YYYY-MM-DD date by whole days (negative goes back). */
+export function shiftDay(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return todayIso(new Date(year, month - 1, day + days));
+}
+
+const MEAL_HOUR: Record<MealType, number> = { BREAKFAST: 8, LUNCH: 13, SNACK: 16, DINNER: 19 };
+
+/**
+ * When to stamp a meal saved for another day: a usual time for that meal, so it lands on the right
+ * day. Today needs none (the server uses "now").
+ */
+export function consumedAtFor(day: string, meal: MealType, today: string = todayIso()): string | undefined {
+  if (day === today) return undefined;
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date, MEAL_HOUR[meal]).toISOString();
 }
 
 // The same limits the backend enforces. The backend remains the authority.
@@ -48,6 +73,48 @@ export type CustomItemPayload = {
 };
 
 export type FoodItemPayload = UsdaItemPayload | CustomItemPayload;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * The same food in another amount. A database food only needs the new amount (the server works out the
+ * nutrients); your own food has its totals scaled in proportion.
+ */
+export function scaleItem(base: FoodItemPayload, quantity: number): FoodItemPayload {
+  if (base.food_source === "USDA") return { ...base, quantity };
+  const factor = quantity / base.quantity;
+  const scaled = (value: number | undefined) => (value === undefined ? undefined : round1(value * factor));
+  return {
+    ...base,
+    quantity,
+    calories: round1(base.calories * factor),
+    protein_g: scaled(base.protein_g),
+    carbohydrate_g: scaled(base.carbohydrate_g),
+    fat_g: scaled(base.fat_g),
+    fiber_g: scaled(base.fiber_g),
+  };
+}
+
+/** A logged food turned back into something that can be saved again, or null if it cannot be. */
+export function itemToPayload(item: FoodLogItem): FoodItemPayload | null {
+  const fdcId = item.external_food_id === null ? NaN : Number(item.external_food_id);
+  if (Number.isFinite(fdcId)) {
+    return { food_source: "USDA", fdc_id: fdcId, quantity: item.quantity, unit: item.unit };
+  }
+  if (item.calories === null) return null; // your own food needs its calories to be saved
+  const optional = (value: number | null) => (value === null ? undefined : value);
+  return {
+    food_source: "CUSTOM",
+    food_name: item.food_name,
+    quantity: item.quantity,
+    unit: item.unit,
+    calories: item.calories,
+    protein_g: optional(item.protein_g),
+    carbohydrate_g: optional(item.carbohydrate_g),
+    fat_g: optional(item.fat_g),
+    fiber_g: optional(item.fiber_g),
+  };
+}
 
 export type CustomFoodForm = {
   name: string;

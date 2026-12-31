@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   buildCustomItem,
   buildUsdaItem,
+  consumedAtFor,
   defaultMealType,
   describeTotal,
   emptyCustomFood,
+  itemToPayload,
+  scaleItem,
+  shiftDay,
+  todayIso,
   type CustomFoodForm,
 } from "@/lib/food";
 
@@ -133,5 +138,92 @@ describe("describeTotal", () => {
   it("shows a plain number when everything was known, and keeps a real zero", () => {
     expect(describeTotal(15, 0, "g")).toBe("15 g");
     expect(describeTotal(0, 0, "g")).toBe("0 g");
+  });
+});
+
+describe("picking another day", () => {
+  it("formats a date in local time", () => {
+    expect(todayIso(new Date(2026, 11, 31, 23, 59))).toBe("2026-12-31");
+  });
+
+  it("moves by whole days across month and year ends", () => {
+    expect(shiftDay("2027-01-01", -1)).toBe("2026-12-31");
+    expect(shiftDay("2026-02-28", 1)).toBe("2026-03-01");
+  });
+
+  it("sends no time for today, so the server uses now", () => {
+    expect(consumedAtFor("2026-12-31", "LUNCH", "2026-12-31")).toBeUndefined();
+  });
+
+  it("stamps a past meal on that day, at a time that suits the meal", () => {
+    const lunch = new Date(consumedAtFor("2026-12-30", "LUNCH", "2026-12-31")!);
+    expect([lunch.getFullYear(), lunch.getMonth(), lunch.getDate(), lunch.getHours()]).toEqual([2026, 11, 30, 13]);
+    const dinner = new Date(consumedAtFor("2026-12-30", "DINNER", "2026-12-31")!);
+    expect(dinner.getHours()).toBe(19);
+  });
+});
+
+describe("adding an earlier meal again", () => {
+  const logged = (overrides: Record<string, unknown> = {}) =>
+    ({
+      id: "i1",
+      food_source: "CUSTOM",
+      external_food_id: null,
+      food_name: "Dal",
+      quantity: 1,
+      unit: "bowl",
+      serving_size: null,
+      calories: 200,
+      protein_g: 10,
+      carbohydrate_g: null,
+      fat_g: 4,
+      fiber_g: null,
+      micronutrients: {},
+      confidence: null,
+      ...overrides,
+    }) as Parameters<typeof itemToPayload>[0];
+
+  it("turns a database food into its id and amount", () => {
+    expect(itemToPayload(logged({ food_source: "USDA", external_food_id: "168878", unit: "g", quantity: 150 }))).toEqual({
+      food_source: "USDA",
+      fdc_id: 168878,
+      quantity: 150,
+      unit: "g",
+    });
+  });
+
+  it("keeps your own food's saved numbers and leaves out the ones you never entered", () => {
+    expect(itemToPayload(logged())).toEqual({
+      food_source: "CUSTOM",
+      food_name: "Dal",
+      quantity: 1,
+      unit: "bowl",
+      calories: 200,
+      protein_g: 10,
+      carbohydrate_g: undefined,
+      fat_g: 4,
+      fiber_g: undefined,
+    });
+  });
+
+  it("cannot copy your own food that has no calories saved", () => {
+    expect(itemToPayload(logged({ calories: null }))).toBeNull();
+  });
+
+  it("scales your own food in proportion and leaves unknown nutrients unknown", () => {
+    const base = itemToPayload(logged())!;
+    expect(scaleItem(base, 1.5)).toMatchObject({ quantity: 1.5, calories: 300, protein_g: 15, fat_g: 6 });
+    expect(scaleItem(base, 1.5)).toMatchObject({ carbohydrate_g: undefined });
+  });
+
+  it("changes only the amount of a database food", () => {
+    const base = itemToPayload(logged({ food_source: "USDA", external_food_id: "1", unit: "g", quantity: 100 }))!;
+    expect(scaleItem(base, 250)).toEqual({ food_source: "USDA", fdc_id: 1, quantity: 250, unit: "g" });
+  });
+
+  it("scales from the original, so repeated edits do not drift", () => {
+    const base = itemToPayload(logged())!;
+    scaleItem(base, 3);
+    expect(scaleItem(base, 1)).toMatchObject({ calories: 200 });
   });
 });

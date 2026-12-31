@@ -38,7 +38,7 @@ export function CustomFoodFormView({
       return;
     }
     setErrors({});
-    onAdd(`${result.item.quantity} ${result.item.unit} · ${result.item.food_name}`, result.item);
+    onAdd(result.item.food_name, result.item);
     setForm(emptyCustomFood());
   }
 

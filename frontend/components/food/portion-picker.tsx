@@ -39,7 +39,7 @@ export function PortionPicker({
       return;
     }
     setError(null);
-    onAdd(`${effectiveQuantity} ${effectiveUnit} · ${food.name}`, result.item);
+    onAdd(food.name, result.item);
   }
 
   return (

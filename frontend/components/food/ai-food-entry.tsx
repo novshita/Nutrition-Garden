@@ -18,11 +18,11 @@ import {
   type ReviewItem,
 } from "@/lib/ai";
 import { api, ApiError } from "@/lib/api/client";
-import { defaultMealType, MEAL_LABELS, MEAL_ORDER } from "@/lib/food";
+import { consumedAtFor, defaultMealType, MEAL_LABELS, MEAL_ORDER } from "@/lib/food";
 import type { AiStatus, FoodInterpretation, FoodInterpretationResponse, FoodLog, MealType } from "@/lib/types/api";
 
 /** Describe a meal in your own words, check what the fairy understood, then save it. */
-export function AiFoodEntry({ onSaved }: { onSaved: () => void }) {
+export function AiFoodEntry({ day, onSaved }: { day: string; onSaved: () => void }) {
   const status = useApi<AiStatus>("/ai/status");
   const [text, setText] = useState("");
   const [answer, setAnswer] = useState("");
@@ -71,7 +71,7 @@ export function AiFoodEntry({ onSaved }: { onSaved: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      await api<FoodLog>("/ai/food-interpretation/confirm", { method: "POST", body: result.body });
+      await api<FoodLog>("/ai/food-interpretation/confirm", { method: "POST", body: { ...result.body, consumed_at: consumedAtFor(day, mealType) } });
       setProposal(null);
       setItems([]);
       setText("");

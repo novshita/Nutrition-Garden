@@ -4,7 +4,7 @@ import { describeTotal } from "@/lib/food";
 import { formatInt, percentOf } from "@/lib/format";
 import type { DailyNutrition } from "@/lib/types/api";
 
-export function NutritionTotals({ daily }: { daily: DailyNutrition }) {
+export function NutritionTotals({ daily, isToday = true }: { daily: DailyNutrition; isToday?: boolean }) {
   const { totals, calorie_target_kcal: target, calories_remaining: remaining } = daily;
   const missing = (key: string) => totals.items_missing[key] ?? 0;
   const percent = percentOf(totals.calories ?? 0, target);
@@ -19,7 +19,7 @@ export function NutritionTotals({ daily }: { daily: DailyNutrition }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Today so far</CardTitle>
+        <CardTitle>{isToday ? "Today so far" : "That day"}</CardTitle>
         <CardDescription>
           {totals.calories === null ? "—" : formatInt(totals.calories)}
           {target !== null && ` of ${formatInt(target)}`} kcal

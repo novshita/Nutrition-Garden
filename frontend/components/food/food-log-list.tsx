@@ -6,13 +6,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api/client";
 import { describeTotal, MEAL_LABELS } from "@/lib/food";
-import { formatInt } from "@/lib/format";
+import { formatInt, formatShortDate } from "@/lib/format";
 import type { FoodLog } from "@/lib/types/api";
 
 const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
-export function FoodLogList({ logs, onChanged }: { logs: FoodLog[]; onChanged: () => void }) {
+export function FoodLogList({
+  logs,
+  day,
+  isToday,
+  onChanged,
+}: {
+  logs: FoodLog[];
+  day: string;
+  isToday: boolean;
+  onChanged: () => void;
+}) {
   const [error, setError] = useState<string | null>(null);
 
   const [editing, setEditing] = useState<{ itemId: string; quantity: string; unit: string } | null>(null);
@@ -50,9 +60,11 @@ export function FoodLogList({ logs, onChanged }: { logs: FoodLog[]; onChanged: (
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Today&apos;s meals</CardTitle>
+        <CardTitle>{isToday ? "Today's meals" : `Meals on ${formatShortDate(day)}`}</CardTitle>
         <CardDescription>
-          {logs.length === 0 ? "Nothing logged yet today." : "What you've eaten so far."}
+          {logs.length === 0
+            ? isToday ? "Nothing logged yet today." : "Nothing logged on this day."
+            : isToday ? "What you've eaten so far." : "What you ate that day."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
